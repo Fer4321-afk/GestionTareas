@@ -1,48 +1,44 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
-import { jwtDecode } from "jwt-decode";
+import { useContext } from "react";
+import { AuthContext } from "./AuthContext";
 
-const AuthContext = createContext();
+const Profile = () => {
+  const { user, logout } = useContext(AuthContext);
 
-export const useAuth = () => useContext(AuthContext);
-
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-
-  // Cargar usuario desde localStorage al iniciar
-  useEffect(() => {
-    const savedUser = localStorage.getItem("kanban_user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-  }, []);
-
-  // Guardar usuario en localStorage cuando cambia
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem("kanban_user", JSON.stringify(user));
-    } else {
-      localStorage.removeItem("kanban_user");
-    }
-  }, [user]);
-
-  const login = (credentialResponse) => {
-    const decoded = jwtDecode(credentialResponse.credential);
-    const userData = {
-      name: decoded.name,
-      email: decoded.email,
-      picture: decoded.picture,
-      token: credentialResponse.credential,
-    };
-    setUser(userData);
-  };
-
-  const logout = () => {
-    setUser(null);
-  };
+  if (!user) return null;
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
+      <img
+        src={user.picture}
+        alt={user.name}
+        style={{
+          width: "40px",
+          height: "40px",
+          borderRadius: "50%",
+          border: "2px solid #4caf50",
+        }}
+        referrerPolicy="no-referrer"
+      />
+      <div>
+        <div style={{ fontWeight: "600", color: "#333" }}>{user.name}</div>
+        <div style={{ fontSize: "12px", color: "#666" }}>{user.email}</div>
+      </div>
+      <button
+        onClick={logout}
+        style={{
+          padding: "8px 16px",
+          background: "#dc3545",
+          color: "white",
+          border: "none",
+          borderRadius: "6px",
+          cursor: "pointer",
+          fontWeight: "600",
+        }}
+      >
+        Cerrar Sesión
+      </button>
+    </div>
   );
 };
+
+export default Profile;

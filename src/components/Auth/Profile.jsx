@@ -1,34 +1,41 @@
-import React from "react";
-import { useAuth } from "../../../AuthContext";
+import { useContext } from "react";
+import { AuthContext } from "./AuthContext";
 
 const Profile = () => {
-  const { user, logout } = useAuth();
+  const { user, logout } = useContext(AuthContext);
 
-  if (!user) {
-    return (
-      <div className="profile">
-        <button
-          onClick={() => window.google.accounts.id.prompt()}
-          className="login-btn"
-        >
-          Iniciar sesión con Google
-        </button>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div className="profile">
+    <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
       <img
         src={user.picture}
         alt={user.name}
-        className="profile-pic"
-        width="40"
-        height="40"
+        style={{
+          width: "40px",
+          height: "40px",
+          borderRadius: "50%",
+          border: "2px solid #4caf50",
+        }}
+        referrerPolicy="no-referrer"
       />
-      <span className="profile-name">{user.name}</span>
-      <button onClick={logout} className="logout-btn">
-        Cerrar sesión
+      <div>
+        <div style={{ fontWeight: "600", color: "#333" }}>{user.name}</div>
+        <div style={{ fontSize: "12px", color: "#666" }}>{user.email}</div>
+      </div>
+      <button
+        onClick={logout}
+        style={{
+          padding: "8px 16px",
+          background: "#dc3545",
+          color: "white",
+          border: "none",
+          borderRadius: "6px",
+          cursor: "pointer",
+          fontWeight: "600",
+        }}
+      >
+        Cerrar Sesión
       </button>
     </div>
   );
